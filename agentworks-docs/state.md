@@ -40,6 +40,7 @@
 - [x] Infrastructure Design (SKIPPED — local only)
 - [x] Implementation (plan: deliver/plans/shop-implementation-plan.md; all steps done)
 - [x] Build and Verify (docs in deliver/build-and-verify/; all tests pass)
+- [x] Extras 1-6 from docs/requirements.md (2026-12-05T04:10:00Z, all tested, npm test green)
 
 ### OPERATE PHASE
 - [ ] Operate — PLACEHOLDER

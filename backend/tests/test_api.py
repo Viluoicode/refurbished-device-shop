@@ -142,3 +142,88 @@ def test_admin_add_laptop_requires_battery(client):
     )
     assert r.status_code == 422
     assert "pin" in r.json()["detail"].lower()
+
+
+def test_sort_by_price(client):
+    r = client.get("/api/products", params={"sort": "price_asc"})
+    prices = [p["price"] for p in r.json()]
+    assert prices == sorted(prices)
+    assert prices[0] == 190_000  # USB-C charger
+
+    r = client.get("/api/products", params={"sort": "price_desc"})
+    prices = [p["price"] for p in r.json()]
+    assert prices == sorted(prices, reverse=True)
+
+
+def test_sort_by_battery(client):
+    r = client.get("/api/products", params={"sort": "battery_desc"})
+    batteries = [p["battery"] for p in r.json() if p["battery"] is not None]
+    assert batteries == sorted(batteries, reverse=True)
+    assert r.json()[0]["battery"] == 95  # iPad
+
+
+def test_admin_delete_product(client):
+    r = client.delete("/api/admin/products/d06")
+    assert r.status_code == 200
+    assert client.get("/api/products/d06").status_code == 404
+    assert len(client.get("/api/products").json()) == 9
+    assert client.delete("/api/admin/products/d06").status_code == 404
+
+
+def _stock(client, pid):
+    return client.get(f"/api/products/{pid}").json()["stock"]
+
+
+def test_admin_cancel_restores_stock(client):
+    before = _stock(client, "d05")
+    code = _place(client, items=(("d05", 2),)).json()["code"]
+    assert _stock(client, "d05") == before - 2
+
+    r = client.put(f"/api/admin/orders/{code}/status", json={"status": "Cancelled"})
+    assert r.status_code == 200
+    assert r.json()["status"] == "Cancelled"
+    assert _stock(client, "d05") == before  # items back in stock
+
+    # cancelling twice must not restore stock again
+    r = client.put(f"/api/admin/orders/{code}/status", json={"status": "Cancelled"})
+    assert r.status_code == 200
+    assert _stock(client, "d05") == before
+
+    # moving out of Cancelled takes the stock back out
+    r = client.put(f"/api/admin/orders/{code}/status", json={"status": "New"})
+    assert r.status_code == 200
+    assert _stock(client, "d05") == before - 2
+
+
+def test_admin_status_validation(client):
+    code = _place(client, items=(("d09", 1),)).json()["code"]
+    r = client.put(f"/api/admin/orders/{code}/status", json={"status": "Nope"})
+    assert r.status_code == 422
+    r = client.put("/api/admin/orders/TO-XXX/status", json={"status": "Shipping"})
+    assert r.status_code == 404
+    r = client.put(f"/api/admin/orders/{code}/status", json={"status": "Completed"})
+    assert r.status_code == 200
+    orders = client.get("/api/admin/orders").json()
+    assert orders[0]["status"] == "Completed"
+
+
+def test_admin_overview(client):
+    # seed: d03 and d08 are sold out (0), d04 stock 3, d06 stock 2 -> low_stock
+    ov = client.get("/api/admin/overview").json()
+    assert ov["revenue"] == 0
+    assert ov["order_count"] == 0
+    assert {d["id"] for d in ov["low_stock"]} == {"d03", "d04", "d06", "d08"}
+
+    # two orders: one 9.800.000 (free shipping), one 220.000 (30.000 shipping)
+    _place(client, items=(("d05", 2),))
+    code2 = _place(client, items=(("d09", 1),)).json()["code"]
+
+    ov = client.get("/api/admin/overview").json()
+    assert ov["order_count"] == 2
+    assert ov["revenue"] == 9_800_000 + 220_000
+
+    # cancelled orders drop out of revenue but stay counted
+    client.put(f"/api/admin/orders/{code2}/status", json={"status": "Cancelled"})
+    ov = client.get("/api/admin/overview").json()
+    assert ov["order_count"] == 2
+    assert ov["revenue"] == 9_800_000

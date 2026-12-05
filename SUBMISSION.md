@@ -26,4 +26,13 @@ Loading, empty and error states on every page; buttons disabled while saving; no
 
 ## Extras
 
-Out of scope per the budget; the required scope passes everything first.
+All six extras from docs/requirements.md are done:
+
+1. **Sort products** by price or battery (toolbar select, backend `sort` parameter).
+2. **Cart survives a browser refresh** (localStorage; verified by a reload step in the e2e test).
+3. **Checkout validation**: phone must be exactly 10 digits starting with `0`; email must look like `name@domain.com` (checked in the frontend and the backend).
+4. **Delete a product in admin**, with a confirmation dialog.
+5. **Change an order's status in admin**; a move to Cancelled puts its items back in stock, and moving it out of Cancelled takes them back out.
+6. **Admin overview**: revenue (every order not cancelled, shipping included), order count, and devices running low (stock ≤ 3, sold-out included).
+
+The seventh "own choosing" extra is not done — none was needed beyond these.

@@ -15,17 +15,18 @@ export function Home() {
   const [q, setQ] = useState('');
   const [category, setCategory] = useState('');
   const [grade, setGrade] = useState('');
+  const [sort, setSort] = useState('');
 
   const load = () => {
     setError('');
-    api.products({ q, category, grade }).then(setProducts).catch((e) => setError(e.message));
+    api.products({ q, category, grade, sort }).then(setProducts).catch((e) => setError(e.message));
   };
 
   useEffect(() => {
     api.meta().then(setMeta).catch(() => setMeta(null));
   }, []);
 
-  useEffect(load, [q, category, grade]);
+  useEffect(load, [q, category, grade, sort]);
 
   return (
     <div>
@@ -51,6 +52,13 @@ export function Home() {
           {meta?.grades.map((g) => (
             <option key={g.code} value={g.code}>{g.code} — {g.name}</option>
           ))}
+        </select>
+        <select className="input" value={sort} onChange={(e) => setSort(e.target.value)} data-testid="sort-select">
+          <option value="">Mặc định</option>
+          <option value="price_asc">Giá: thấp → cao</option>
+          <option value="price_desc">Giá: cao → thấp</option>
+          <option value="battery_desc">Pin: cao → thấp</option>
+          <option value="battery_asc">Pin: thấp → cao</option>
         </select>
       </div>
 

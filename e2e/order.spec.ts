@@ -28,6 +28,11 @@ test('place a full order end to end', async ({ page }) => {
   // Cart: header shows 2 units, total is 9.800.000 (free shipping).
   await expect(page.getByTestId('cart-link')).toContainText('Giỏ hàng · 2');
   await expect(page.getByTestId('cart-total')).toHaveText('9.800.000 ₫');
+
+  // Cart survives a browser refresh (localStorage).
+  await page.reload();
+  await expect(page.getByTestId('cart-link')).toContainText('Giỏ hàng · 2');
+  await expect(page.getByTestId('cart-total')).toHaveText('9.800.000 ₫');
   await page.getByTestId('go-checkout').click();
 
   // Checkout: empty fields are rejected with Vietnamese messages.

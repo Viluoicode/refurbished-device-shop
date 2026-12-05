@@ -1,5 +1,26 @@
-import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Cart, CartItem } from './cart';
+
+const STORAGE_KEY = 'take-ownership-cart';
+
+function loadCart(): Cart {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const parsed = raw ? (JSON.parse(raw) as unknown) : [];
+    return Array.isArray(parsed)
+      ? parsed.filter(
+          (i): i is CartItem =>
+            i != null &&
+            typeof i === 'object' &&
+            typeof (i as CartItem).product === 'object' &&
+            typeof (i as CartItem).product.id === 'string' &&
+            typeof (i as CartItem).quantity === 'number',
+        )
+      : [];
+  } catch {
+    return [];
+  }
+}
 
 interface CartStore {
   cart: Cart;
@@ -13,7 +34,15 @@ interface CartStore {
 const CartContext = createContext<CartStore | null>(null);
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [cart, setCart] = useState<Cart>([]);
+  const [cart, setCart] = useState<Cart>(loadCart);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
+    } catch {
+      // storage unavailable (private mode): cart just won't persist
+    }
+  }, [cart]);
 
   const store = useMemo<CartStore>(() => {
     const units = cart.reduce((sum, item) => sum + item.quantity, 0);

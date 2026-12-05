@@ -56,11 +56,12 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
 export const api = {
   meta: () => request<Meta>('/api/meta'),
 
-  products: (params: { q?: string; category?: string; grade?: string } = {}) => {
+  products: (params: { q?: string; category?: string; grade?: string; sort?: string } = {}) => {
     const search = new URLSearchParams();
     if (params.q) search.set('q', params.q);
     if (params.category) search.set('category', params.category);
     if (params.grade) search.set('grade', params.grade);
+    if (params.sort) search.set('sort', params.sort);
     const qs = search.toString();
     return request<Product[]>(`/api/products${qs ? `?${qs}` : ''}`);
   },
@@ -75,6 +76,25 @@ export const api = {
     }),
 
   adminOrders: () => request<AdminOrder[]>('/api/admin/orders'),
+
+  overview: () =>
+    request<{
+      revenue: number;
+      order_count: number;
+      low_stock: { id: string; name: string; stock: number }[];
+    }>('/api/admin/overview'),
+
+  setOrderStatus: (code: string, status: string) =>
+    request<{ code: string; status: string }>(`/api/admin/orders/${code}/status`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status }),
+    }),
+
+  deleteProduct: (id: string) =>
+    request<{ deleted: string }>(`/api/admin/products/${id}`, {
+      method: 'DELETE',
+    }),
 
   addProduct: (p: Partial<Product>) =>
     request<{ id: string }>('/api/admin/products', {

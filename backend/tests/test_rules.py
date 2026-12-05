@@ -113,3 +113,20 @@ class TestValidateProductFields:
     def test_bad_price(self):
         with pytest.raises(rules.RuleError):
             rules.validate_product_fields("Sạc", "phu-kien", "A", None, 0, 3)
+
+
+class TestContactValidation:
+    def test_valid_phone_and_email(self):
+        rules.validate_customer("An", "0901234567", "an@example.com", "Hà Nội")
+
+    @pytest.mark.parametrize(
+        "phone", ["", "090123456", "09012345678", "1901234567", "09012345a7", "0901 234 567"]
+    )
+    def test_bad_phone(self, phone):
+        with pytest.raises(rules.RuleError):
+            rules.validate_customer("An", phone, "an@example.com", "Hà Nội")
+
+    @pytest.mark.parametrize("email", ["", "an", "an@", "@domain.com", "an@domain"])
+    def test_bad_email(self, email):
+        with pytest.raises(rules.RuleError):
+            rules.validate_customer("An", "0901234567", email, "Hà Nội")

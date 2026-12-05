@@ -7,8 +7,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+import re
+
 SHIPPING_FEE = 30_000
 FREE_SHIPPING_FROM = 500_000
+
+PHONE_RE = re.compile(r"^0\d{9}$")
+EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 
 CATEGORIES = {"laptop", "dien-thoai", "may-tinh-bang", "phu-kien"}
 GRADES = {"A", "B", "C", "Parts"}
@@ -87,6 +92,13 @@ def validate_customer(name: str, phone: str, email: str, address: str) -> None:
         value = {"name": name, "phone": phone, "email": email, "address": address}[field]
         if not isinstance(value, str) or not value.strip():
             raise RuleError(message)
+
+    if not PHONE_RE.match(phone.strip() or ""):
+        raise RuleError(
+            "Số điện thoại phải gồm đúng 10 chữ số, bắt đầu bằng 0 (ví dụ 0901234567)."
+        )
+    if not EMAIL_RE.match(email.strip() or ""):
+        raise RuleError("Email không hợp lệ (ví dụ name@domain.com).")
 
 
 def validate_product_fields(

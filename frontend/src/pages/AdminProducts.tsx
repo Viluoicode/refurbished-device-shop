@@ -101,6 +101,16 @@ export function AdminProducts() {
     }
   };
 
+  const remove = async (p: Product) => {
+    if (!window.confirm(`Xóa "${p.name}" khỏi cửa hàng?`)) return;
+    try {
+      await api.deleteProduct(p.id);
+      load();
+    } catch (err) {
+      window.alert(err instanceof Error ? err.message : 'Không xóa được thiết bị.');
+    }
+  };
+
   return (
     <div>
       <h1>Quản trị — Thiết bị</h1>
@@ -182,8 +192,7 @@ export function AdminProducts() {
                 <th>Pin</th>
                 <th>Giá</th>
                 <th>Kho</th>
-                <th></th>
-              </tr>
+                <th></th>              </tr>
             </thead>
             <tbody>
               {products.map((p) => (
@@ -194,9 +203,14 @@ export function AdminProducts() {
                   <td className="mono">{money(p.price)}</td>
                   <td>{p.stock}</td>
                   <td>
-                    <button className="button button-secondary" onClick={() => startEdit(p)} data-testid={`admin-edit-${p.id}`}>
-                      Sửa
-                    </button>
+                    <div style={{ display: 'flex', gap: 6 }}>
+                      <button className="button button-secondary" onClick={() => startEdit(p)} data-testid={`admin-edit-${p.id}`}>
+                        Sửa
+                      </button>
+                      <button className="button button-danger" onClick={() => remove(p)} data-testid={`admin-delete-${p.id}`}>
+                        Xóa
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}

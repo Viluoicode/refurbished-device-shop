@@ -56,6 +56,12 @@ export function Checkout() {
         next[field] = `Vui lòng nhập ${LABELS[field].toLowerCase()}.`;
       }
     });
+    if (!next.phone && !/^0\d{9}$/.test(form.phone.trim())) {
+      next.phone = 'Số điện thoại phải gồm đúng 10 chữ số, bắt đầu bằng 0 (ví dụ 0901234567).';
+    }
+    if (!next.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      next.email = 'Email không hợp lệ (ví dụ name@domain.com).';
+    }
     setErrors(next);
     if (Object.values(next).some(Boolean)) return;
 

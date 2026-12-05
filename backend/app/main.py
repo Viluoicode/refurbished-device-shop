@@ -59,6 +59,7 @@ def list_products(
     q: str = Query(""),
     category: str = Query(""),
     grade: str = Query(""),
+    sort: str = Query(""),
 ) -> list[dict]:
     stmt = select(db.products)
     if q:
@@ -67,8 +68,15 @@ def list_products(
         stmt = stmt.where(db.products.c.category == category)
     if grade:
         stmt = stmt.where(db.products.c.grade == grade)
+    order_by = {
+        "price_asc": db.products.c.price.asc(),
+        "price_desc": db.products.c.price.desc(),
+        "battery_asc": db.products.c.battery.asc(),
+        "battery_desc": db.products.c.battery.desc(),
+    }.get(sort, db.products.c.name.asc())
+    stmt = stmt.order_by(order_by)
     with db.engine.connect() as conn:
-        rows = conn.execute(stmt.order_by(db.products.c.name)).fetchall()
+        rows = conn.execute(stmt).fetchall()
     return [row_to_product(r) for r in rows]
 
 
@@ -143,6 +151,93 @@ async def place_order(request: Request) -> dict:
     return {"code": code, "subtotal": subtotal, "shipping_fee": fee, "total": total}
 
 
+ALLOWED_STATUSES = {"New", "Shipping", "Completed", "Cancelled"}
+
+
+def restock_order(conn, order_code: str) -> None:
+    """Put a cancelled order's items back into stock (within one transaction)."""
+    lines = conn.execute(
+        db.order_lines.select().where(db.order_lines.c.order_code == order_code)
+    ).fetchall()
+    for line in lines:
+        row = conn.execute(
+            db.products.select().where(db.products.c.id == line.product_id)
+        ).fetchone()
+        if row is not None:
+            conn.execute(
+                db.products.update()
+                .where(db.products.c.id == line.product_id)
+                .values(stock=row.stock + line.quantity)
+            )
+
+
+@app.put("/api/admin/orders/{code}/status")
+async def admin_set_order_status(code: str, request: Request) -> dict:
+    body = await request.json()
+    status = str(body.get("status", ""))
+    if status not in ALLOWED_STATUSES:
+        raise HTTPException(
+            status_code=422,
+            detail="Trạng thái không hợp lệ (New, Shipping, Completed, Cancelled).",
+        )
+
+    with db.engine.begin() as conn:
+        order = conn.execute(
+            db.orders.select().where(db.orders.c.code == code)
+        ).fetchone()
+        if order is None:
+            raise HTTPException(status_code=404, detail="Không tìm thấy đơn hàng.")
+        if order.status == status:
+            return {"code": code, "status": status}
+        if status == "Cancelled":
+            restock_order(conn, code)
+        elif order.status == "Cancelled":
+            # moving out of Cancelled: take the stock back out
+            lines = conn.execute(
+                db.order_lines.select().where(db.order_lines.c.order_code == code)
+            ).fetchall()
+            for line in lines:
+                row = conn.execute(
+                    db.products.select().where(db.products.c.id == line.product_id)
+                ).fetchone()
+                if row is not None:
+                    if row.stock < line.quantity:
+                        raise HTTPException(
+                            status_code=422,
+                            detail=f'Không đủ kho để hủy trạng thái "Đã hủy" cho "{row.name}".',
+                        )
+                    conn.execute(
+                        db.products.update()
+                        .where(db.products.c.id == line.product_id)
+                        .values(stock=row.stock - line.quantity)
+                    )
+        conn.execute(
+            db.orders.update().where(db.orders.c.code == code).values(status=status)
+        )
+    return {"code": code, "status": status}
+
+
+@app.get("/api/admin/overview")
+def admin_overview() -> dict:
+    with db.engine.connect() as conn:
+        not_cancelled = (
+            db.orders.select().where(db.orders.c.status != "Cancelled")
+        )
+        rows = conn.execute(not_cancelled).fetchall()
+        all_orders = conn.execute(db.orders.select()).fetchall()
+        low = conn.execute(
+            db.products.select().where(db.products.c.stock <= 3)
+        ).fetchall()
+
+    return {
+        "revenue": sum(o.total for o in rows),
+        "order_count": len(all_orders),
+        "low_stock": [
+            {"id": p.id, "name": p.name, "stock": p.stock} for p in low
+        ],
+    }
+
+
 @app.get("/api/admin/orders")
 def admin_orders() -> list[dict]:
     with db.engine.connect() as conn:
@@ -212,6 +307,18 @@ async def admin_add_product(request: Request) -> dict:
             )
         )
     return {"id": product_id}
+
+
+@app.delete("/api/admin/products/{product_id}")
+def admin_delete_product(product_id: str) -> dict:
+    with db.engine.begin() as conn:
+        row = conn.execute(
+            select(db.products).where(db.products.c.id == product_id)
+        ).fetchone()
+        if row is None:
+            raise HTTPException(status_code=404, detail="Không tìm thấy thiết bị.")
+        conn.execute(db.products.delete().where(db.products.c.id == product_id))
+    return {"deleted": product_id}
 
 
 @app.put("/api/admin/products/{product_id}")

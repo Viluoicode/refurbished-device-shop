@@ -109,3 +109,15 @@ saving, and no console errors."
 **Timestamp**: 2026-12-05T03:46:00Z
 **Agent Action**: All four commands verified (install, dev via e2e webServer, seed, test). Instruction files written under agentworks-docs/deliver/build-and-verify/. Performance tests: N/A (local single-user shop, lean budget — deliberately skipped). Summary in build-and-verify-summary.md.
 **Context**: Asking user for final approval.
+
+## Extras (user-approved extension)
+**Timestamp**: 2026-12-05T04:05:00Z
+**User Message**: "PROCEED. Now add extras from docs/requirements.md in this order, one at a time. After each one: keep npm test green, add a test if quick, and tell me in one line so I can commit. Stop at 11:12 wherever you are. 1. Sort products by price or battery. 2. Cart survives a browser refresh (localStorage). 3. Checkout validation: phone exactly 10 digits starting with 0; valid email. 4. Admin: delete a product with a confirmation dialog. 5. Admin: change order status; Cancelled puts items back in stock (pytest test). 6. Admin overview: revenue (orders not cancelled, shipping included), order count, devices with stock <= 3. Then update SUBMISSION.md listing the extras done and anything unfinished. No background workers."
+**Agent Action**: All six extras implemented and tested, one at a time, in the given order:
+1. Sort by price/battery (2 pytest).
+2. localStorage cart + reload step in the e2e.
+3. Phone/email validation front and back (12 pytest).
+4. Delete product with confirm (1 pytest).
+5. Order status change; Cancelled restocks and un-cancel re-deducts (2 pytest).
+6. Admin overview endpoint + cards (1 pytest).
+**Status**: npm test fully green after each extra (Vitest 8, pytest 57, e2e 1). SUBMISSION.md updated. Done before the 11:12 stop time.
