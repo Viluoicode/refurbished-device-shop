@@ -1,0 +1,16 @@
+{
+  "name": "take-ownership",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": ["frontend"],
+  "scripts": {
+    "dev": "concurrently -k -n api,web \"uv run python -m uvicorn backend.app.main:app --port 8000\" \"npm --prefix frontend run dev\"",
+    "seed": "uv run python -m backend.seed",
+    "test": "npm --prefix frontend run test && uv run python -m pytest backend/tests -q && node -e \"require('fs').rmSync('e2e.db',{force:true})\" && npx playwright test",
+    "postinstall": "uv sync"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.48.0",
+    "concurrently": "^9.1.0"
+  }
+}
