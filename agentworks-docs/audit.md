@@ -80,3 +80,32 @@ saving, and no console errors."
 **Timestamp**: 2026-12-05T03:12:00Z
 **Agent Reply**: Presented "Delivery Planning Complete" message with the recommended plan (execute: Implementation, Build and Verify; skip the rest per lean instruction); asked user to choose REVISE / ADD SKIPPED STAGES / APPROVE AND PROCEED (next stage: Implementation).
 **Context**: Awaiting user approval.
+
+## Delivery Planning — Approval Received
+**Timestamp**: 2026-12-05T03:20:00Z
+**User Message**: "APPROVE AND PROCEED. Hard deadline: required scope must run by 11:05, verify done by 11:15 (local time now ~10:21). No background workers or other agents. Build in runnable milestones and tell me in one line when each is done so I can commit: (1) root scripts + backend + seed + /images, (2) store home and product pages, (3) cart, checkout, confirmation, (4) admin products and orders, (5) tests passing. Keep code simple; skip polish until everything works."
+**Status**: Approved. The milestone order in this message was taken as the approved implementation plan (deliver/plans/shop-implementation-plan.md).
+
+---
+
+## Implementation
+**Timestamp**: 2026-12-05T03:20:00Z
+**Agent Action**: Built all five milestones in the project root: package.json, pyproject.toml, backend/ (db, rules, seed, main API, pytest), frontend/ (Vite+React+TS, pages, components, cart context, Vitest), e2e/ + playwright.config.ts, SUBMISSION.md. Never edited docs/ or seed/.
+
+### Milestone results
+1. Root scripts + backend + seed + /images — done 03:26Z: 10 products via API, /images 200, seed reset OK, 39 pytest pass.
+2. Store home and product pages — done 03:30Z.
+3. Cart, checkout, confirmation — done 03:32Z.
+4. Admin products and orders — done 03:35Z.
+5. Tests passing — done 03:44Z: Vitest 8/8, pytest 39/39, Playwright e2e 1/1 (twice), npm test exit 0.
+
+### Fixes during verify
+- Removed stray `end` prop on a nav Link and added an inline favicon (console-error cleanliness).
+- `npm test` now deletes e2e.db before Playwright so reruns start from seed data; e2e stock check made dynamic.
+
+---
+
+## Build and Verify
+**Timestamp**: 2026-12-05T03:46:00Z
+**Agent Action**: All four commands verified (install, dev via e2e webServer, seed, test). Instruction files written under agentworks-docs/deliver/build-and-verify/. Performance tests: N/A (local single-user shop, lean budget — deliberately skipped). Summary in build-and-verify-summary.md.
+**Context**: Asking user for final approval.

@@ -64,8 +64,8 @@ Text alternative:
 - [ ] Non-Functional Requirements (SKIPPED — user instruction; constraints already in the spec)
 - [ ] Non-Functional Requirements Design (SKIPPED — with the above)
 - [ ] Infrastructure Design (SKIPPED — local-only, no infrastructure)
-- [ ] Implementation — EXECUTE
-- [ ] Build and Verify — EXECUTE
+- [x] Implementation — EXECUTE
+- [x] Build and Verify — EXECUTE
 
 ### OPERATE PHASE
 - [ ] Operate — PLACEHOLDER
