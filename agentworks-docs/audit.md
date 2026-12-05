@@ -121,3 +121,9 @@ saving, and no console errors."
 5. Order status change; Cancelled restocks and un-cancel re-deducts (2 pytest).
 6. Admin overview endpoint + cards (1 pytest).
 **Status**: npm test fully green after each extra (Vitest 8, pytest 57, e2e 1). SUBMISSION.md updated. Done before the 11:12 stop time.
+
+## UI fixes + final self-chosen extra
+**Timestamp**: 2026-12-05T04:30:00Z
+**User Message**: Two turns: (a) seven UI fixes (battery bar fill, category label inside card, compact grade pill, white toolbar inputs, sold-out photo dim + overlay, admin tabs + battery field hidden for accessories, order lookup page with pytest test); (b) self-chosen extra: "Pin tối thiểu" filter and "Còn ít hàng" badge, with a Vitest test for the battery filter.
+**Agent Action**: All items implemented: battery fill render fix (display:block on bar/fill) with color bands, category as small muted text above the name inside the card, compact grade pill ("B · Trầy nhẹ"), white toolbar inputs, sold-out photo dimming + "Hết hàng" overlay, AdminTabs shared by both admin pages, battery field hidden for accessories, GET /api/orders?phone= lookup + "Tra cứu đơn hàng" page in the header, min-battery filter (src/filters.ts, client-side) and "Còn ít hàng" badge on cards and the product page.
+**Status**: npm test green (Vitest 13, pytest 58, e2e 1). SUBMISSION.md updated for item 7 and the self-chosen extra.

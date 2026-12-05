@@ -227,3 +227,24 @@ def test_admin_overview(client):
     ov = client.get("/api/admin/overview").json()
     assert ov["order_count"] == 2
     assert ov["revenue"] == 9_800_000
+
+
+def test_order_lookup_by_phone(client):
+    # two orders for one phone, one for another
+    _place(client, name="An", phone="0901234567", items=(("d09", 1),))
+    _place(client, name="An", phone="0901234567", items=(("d05", 1),))
+    _place(client, name="Bình", phone="0912345678", items=(("d09", 2),))
+
+    r = client.get("/api/orders", params={"phone": "0901234567"})
+    assert r.status_code == 200
+    mine = r.json()
+    assert len(mine) == 2
+    assert all(o["code"].startswith("TO-") for o in mine)
+    assert {"code", "total", "status", "created_at"} <= set(mine[0].keys())
+    assert mine[0]["created_at"] >= mine[1]["created_at"]  # newest first
+
+    r = client.get("/api/orders", params={"phone": "0123456789"})
+    assert r.json() == []
+
+    r = client.get("/api/orders", params={"phone": " "})
+    assert r.status_code == 422

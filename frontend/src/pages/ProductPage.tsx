@@ -83,7 +83,16 @@ export function ProductPage() {
 
         <div style={{ margin: '12px 0' }}>
           <span className="muted">Trong kho: </span>
-          {soldOut ? <b className="sold-out">Hết hàng</b> : <b>{product.stock} chiếc</b>}
+          {soldOut ? (
+            <b className="sold-out">Hết hàng</b>
+          ) : (
+            <b>{product.stock} chiếc</b>
+          )}
+          {product.stock >= 1 && product.stock <= 3 && (
+            <span className="badge grade-C" style={{ marginLeft: 8, fontSize: 12, padding: '2px 8px' }}>
+              Còn ít hàng
+            </span>
+          )}
         </div>
 
         {!soldOut && (

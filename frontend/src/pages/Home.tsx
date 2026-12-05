@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, type Meta, type Product } from '../api';
+import { filterByMinBattery } from '../filters';
 import { Empty, ErrorState, GradeBadge, Loading, ProductCard } from '../components';
 
 const GRADE_BY_CODE = (meta: Meta | null, code: string) =>
@@ -16,6 +17,7 @@ export function Home() {
   const [category, setCategory] = useState('');
   const [grade, setGrade] = useState('');
   const [sort, setSort] = useState('');
+  const [minBattery, setMinBattery] = useState('');
 
   const load = () => {
     setError('');
@@ -27,6 +29,11 @@ export function Home() {
   }, []);
 
   useEffect(load, [q, category, grade, sort]);
+
+  const visible = filterByMinBattery(
+    products ?? [],
+    minBattery === '' ? null : Number(minBattery),
+  );
 
   return (
     <div>
@@ -60,23 +67,29 @@ export function Home() {
           <option value="battery_desc">Pin: cao → thấp</option>
           <option value="battery_asc">Pin: thấp → cao</option>
         </select>
+        <select className="input" value={minBattery} onChange={(e) => setMinBattery(e.target.value)} data-testid="battery-filter">
+          <option value="">Pin: tất cả</option>
+          <option value="70">Pin ≥ 70%</option>
+          <option value="80">Pin ≥ 80%</option>
+          <option value="90">Pin ≥ 90%</option>
+        </select>
       </div>
 
       {error ? (
         <ErrorState message={error} onRetry={load} />
       ) : products == null ? (
         <Loading />
-      ) : products.length === 0 ? (
+      ) : visible.length === 0 ? (
         <Empty title="Không có thiết bị phù hợp" hint="Thử bỏ bớt điều kiện lọc." />
       ) : (
         <div className="grid">
-          {products.map((p) => (
-            <div key={p.id}>
-              <ProductCard product={p} gradeName={GRADE_BY_CODE(meta, p.grade)} />
-              <span className="muted" style={{ fontSize: 13, marginLeft: 4 }}>
-                {CATEGORY_BY_SLUG(meta, p.category)}
-              </span>
-            </div>
+          {visible.map((p) => (
+            <ProductCard
+              key={p.id}
+              product={p}
+              gradeName={GRADE_BY_CODE(meta, p.grade)}
+              categoryName={CATEGORY_BY_SLUG(meta, p.category)}
+            />
           ))}
         </div>
       )}

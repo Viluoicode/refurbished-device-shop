@@ -35,4 +35,6 @@ All six extras from docs/requirements.md are done:
 5. **Change an order's status in admin**; a move to Cancelled puts its items back in stock, and moving it out of Cancelled takes them back out.
 6. **Admin overview**: revenue (every order not cancelled, shipping included), order count, and devices running low (stock ≤ 3, sold-out included).
 
-The seventh "own choosing" extra is not done — none was needed beyond these.
+7. **Order lookup**: the "Tra cứu đơn hàng" page in the header — a customer enters their phone number and sees their orders with code, total, status and date (backend endpoint tested with pytest).
+
+Self-chosen extra — "Minh bạch tình trạng máy: lọc theo pin tối thiểu và cảnh báo còn ít hàng": a "Pin tối thiểu" filter on the home toolbar (Tất cả, ≥ 70%, ≥ 80%, ≥ 90%; accessories are hidden when a minimum is set) and a "Còn ít hàng" badge on product cards and the product page whenever 1 ≤ stock ≤ 3. Battery color bands: Sea Green above 50%, Marigold at 21-50%, Raspberry at 20% and below.

@@ -91,6 +91,28 @@ def get_product(product_id: str) -> dict:
     return row_to_product(row)
 
 
+@app.get("/api/orders")
+def lookup_orders(phone: str = Query(...)) -> list[dict]:
+    """Customer order lookup by phone number."""
+    if not phone.strip():
+        raise HTTPException(status_code=422, detail="Vui lòng nhập số điện thoại.")
+    with db.engine.connect() as conn:
+        rows = conn.execute(
+            select(db.orders)
+            .where(db.orders.c.phone == phone.strip())
+            .order_by(db.orders.c.created_at.desc())
+        ).fetchall()
+    return [
+        {
+            "code": o.code,
+            "total": o.total,
+            "status": o.status,
+            "created_at": o.created_at,
+        }
+        for o in rows
+    ]
+
+
 @app.post("/api/orders")
 async def place_order(request: Request) -> dict:
     body = await request.json()

@@ -13,6 +13,7 @@ export function Header() {
         </Link>
         <nav className="nav">
           <Link to="/">Cửa hàng</Link>
+          <Link to="/tra-cuu">Tra cứu đơn hàng</Link>
           <Link to="/admin/products" className="admin">Quản trị</Link>
           <Link to="/cart" className="cart-link" data-testid="cart-link">
             Giỏ hàng · {units}
@@ -26,7 +27,7 @@ export function Header() {
 export function GradeBadge({ grade, name }: { grade: string; name?: string }) {
   return (
     <span className={`badge ${GRADE_CLASS[grade] ?? ''}`}>
-      {name ?? grade}
+      {name && name !== grade ? `${grade} · ${name}` : grade}
     </span>
   );
 }
@@ -46,19 +47,38 @@ export function Battery({ value }: { value: number | null }) {
   );
 }
 
-export function ProductCard({ product, gradeName }: { product: Product; gradeName?: string }) {
+export function ProductCard({
+  product,
+  gradeName,
+  categoryName,
+}: {
+  product: Product;
+  gradeName?: string;
+  categoryName?: string;
+}) {
   const soldOut = product.stock <= 0;
   return (
-    <Link to={`/san-pham/${product.id}`} className="card product-card" data-testid={`product-card-${product.id}`}>
-      {product.image ? (
-        <img src={`/images/${product.image.replace(/^images\//, '')}`} alt={product.name} />
-      ) : (
-        <div className="no-image" aria-label={product.name} />
-      )}
+    <Link
+      to={`/san-pham/${product.id}`}
+      className={`card product-card${soldOut ? ' sold-out-card' : ''}`}
+      data-testid={`product-card-${product.id}`}
+    >
+      <div className="thumb">
+        {product.image ? (
+          <img src={`/images/${product.image.replace(/^images\//, '')}`} alt={product.name} />
+        ) : (
+          <div className="no-image" aria-label={product.name} />
+        )}
+        {soldOut && <div className="sold-out-overlay">Hết hàng</div>}
+      </div>
       <div className="body">
+        <div className="card-cat">{categoryName ?? product.category}</div>
         <div className="name">{product.name}</div>
-        <GradeBadge grade={product.grade} name={gradeName ?? product.grade} />
-        {product.battery != null ? <Battery value={product.battery} /> : <span className="muted">Phụ kiện</span>}
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+          <GradeBadge grade={product.grade} name={gradeName} />
+          {product.stock >= 1 && product.stock <= 3 && <LowStockBadge />}
+        </div>
+        {product.battery != null && <Battery value={product.battery} />}
         {soldOut ? (
           <div className="sold-out">Hết hàng</div>
         ) : (
@@ -66,6 +86,14 @@ export function ProductCard({ product, gradeName }: { product: Product; gradeNam
         )}
       </div>
     </Link>
+  );
+}
+
+export function LowStockBadge() {
+  return (
+    <span className="badge grade-C" style={{ fontSize: 12, padding: '2px 8px' }}>
+      Còn ít hàng
+    </span>
   );
 }
 

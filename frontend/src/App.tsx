@@ -5,6 +5,7 @@ import { AdminProducts } from './pages/AdminProducts';
 import { Cart } from './pages/Cart';
 import { Checkout } from './pages/Checkout';
 import { Confirmation } from './pages/Confirmation';
+import { OrderLookup } from './pages/OrderLookup';
 import { Home } from './pages/Home';
 import { ProductPage } from './pages/ProductPage';
 
@@ -17,6 +18,7 @@ export function App() {
           <Route path="/" element={<Home />} />
           <Route path="/san-pham/:id" element={<ProductPage />} />
           <Route path="/cart" element={<Cart />} />
+          <Route path="/tra-cuu" element={<OrderLookup />} />
           <Route path="/thanh-toan" element={<Checkout />} />
           <Route path="/dat-hang-thanh-cong" element={<Confirmation />} />
           <Route path="/admin/products" element={<AdminProducts />} />

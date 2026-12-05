@@ -75,6 +75,11 @@ export const api = {
       body: JSON.stringify({ customer, items }),
     }),
 
+  lookupOrders: (phone: string) =>
+    request<{ code: string; total: number; status: string; created_at: string }[]>(
+      `/api/orders?phone=${encodeURIComponent(phone)}`,
+    ),
+
   adminOrders: () => request<AdminOrder[]>('/api/admin/orders'),
 
   overview: () =>

@@ -24,7 +24,7 @@ export const GRADE_COLOR: Record<string, string> = {
 };
 
 export function batteryColor(pct: number): string {
-  if (pct >= 80) return '#06D6A0';
-  if (pct >= 50) return '#FFC145';
-  return '#EF476F';
+  if (pct <= 20) return '#EF476F';
+  if (pct <= 50) return '#FFC145';
+  return '#06D6A0';
 }

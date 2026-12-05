@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, type Meta, type Product } from '../api';
+import { AdminTabs } from '../AdminTabs';
 import { Battery, ErrorState, GradeBadge, Loading, money } from '../components';
 
 interface FormState {
@@ -114,9 +115,7 @@ export function AdminProducts() {
   return (
     <div>
       <h1>Quản trị — Thiết bị</h1>
-      <nav className="nav" style={{ marginBottom: 16 }}>
-        <a href="/admin/orders">Đơn hàng</a>
-      </nav>
+      <AdminTabs />
 
       <form className="card" onSubmit={submit} data-testid="product-form">
         <h2>{editing ? `Sửa thiết bị (${form.id})` : 'Thêm thiết bị'}</h2>
@@ -139,7 +138,7 @@ export function AdminProducts() {
               {meta?.grades.map((g) => <option key={g.code} value={g.code}>{g.code} — {g.name}</option>)}
             </select>
           </div>
-          <div className="field">
+          <div className="field" hidden={form.category === 'phu-kien'}>
             <label>Pin (%)</label>
             <input className="input" type="number" min={0} max={100} value={form.battery} onChange={(e) => set('battery', e.target.value)} disabled={form.category === 'phu-kien'} data-testid="form-battery" />
           </div>

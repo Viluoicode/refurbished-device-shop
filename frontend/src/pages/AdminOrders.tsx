@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, type AdminOrder } from '../api';
+import { AdminTabs } from '../AdminTabs';
 import { ErrorState, Loading, money } from '../components';
 const STATUS_LABEL: Record<string, string> = {
   New: 'Mới',
@@ -48,9 +49,7 @@ export function AdminOrders() {
   return (
     <div>
       <h1>Quản trị — Đơn hàng</h1>
-      <nav className="nav" style={{ marginBottom: 16 }}>
-        <a href="/admin/products">Thiết bị</a>
-      </nav>
+      <AdminTabs />
 
       {overview && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12, marginBottom: 16 }} data-testid="overview">
